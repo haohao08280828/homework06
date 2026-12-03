@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1142930 郭育豪 HW06 — Tic-Tac-Toe Dot-Matrix Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Inter:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       Hyperstudio — Dot-Matrix Atelier Design Tokens
+       ========================================================================== */
+    :root {
+      --color-sand: #e7c59a;
+      --color-black: #000000;
+      --color-canvas: #080808;
+      --color-panel: #101010;
+      --color-key-bottom: #1d1d1d;
+      --color-rule: #212121;
+      --color-key-top: #252525;
+      --color-muted: #888888;
+      --color-body: #9c9c9c;
+      --color-email: #a3a3a3;
+      --color-inset-top: #b5b5b5;
+      --color-silver-bottom: #c0c0c0;
+      --color-support: #c1c1c1;
+      --color-control-edge: #c5c5c5;
+      --color-silver-top: #cfcfcf;
+      --color-caption: #dadada;
+      --color-inset-bottom: #e4e4e4;
+      --color-heading: #f3f3f3;
+      --color-white: #ffffff;
+
+      --font-sans: "Aeonik", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Input", "IBM Plex Mono", monospace;
+
+      --rail-width: 850px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--color-canvas);
+      color: var(--color-heading);
+      font-family: var(--font-sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--color-canvas);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       Layout & Extended Drafting Rails
+       ========================================================================== */
+    .rail {
+      max-width: var(--rail-width);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .rail-bordered {
+      max-width: var(--rail-width);
+      margin: 0 auto;
+      border-left: 1px solid var(--color-rule);
+      border-right: 1px solid var(--color-rule);
+      border-radius: 0;
+      position: relative;
+    }
+
+    .rail-panel {
+      background: var(--color-panel);
+      border-left: 1px solid var(--color-rule);
+      border-right: 1px solid var(--color-rule);
+      border-radius: 0;
+    }
+
+    .drafting-rule-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      line-height: 0;
+    }
+
+    .drafting-rule-svg {
+      width: 1290px;
+      max-width: 100vw;
+      height: 1px;
+      display: block;
+    }
+
+    /* ==========================================================================
+       Fixed Glass Header (Level 2)
+       ========================================================================== */
+    .fixed-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: rgba(8, 8, 8, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      border-bottom: 1px solid rgba(33, 33, 33, 0.65);
+    }
+
+    .nav-inner {
+      max-width: var(--rail-width);
+      height: 56px;
+      margin: 0 auto;
+      padding: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 35px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .wordmark {
+      font-family: var(--font-mono);
+      font-size: 13.7px;
+      line-height: 1.2;
+      text-transform: uppercase;
+      color: var(--color-heading);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .nav-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--color-rule);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 13.7px;
+      line-height: 1.2;
+      text-transform: uppercase;
+      color: var(--color-support);
+      transition: opacity 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      opacity: 0.8;
+    }
+
+    .nav-sup {
+      font-size: 9px;
+      color: var(--color-sand);
+      vertical-align: super;
+      margin-left: 3px;
+    }
+
+    /* ==========================================================================
+       Metallic & Charcoal Keys (Signature Controls)
+       ========================================================================== */
+    .btn-primary {
+      background: linear-gradient(var(--color-silver-top), var(--color-silver-bottom));
+      color: var(--color-black);
+      border-radius: 10px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0;
+      transition: background 0.2s ease, opacity 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(rgb(222, 222, 222), rgb(222, 222, 222));
+    }
+
+    .btn-primary-inset {
+      background: linear-gradient(var(--color-inset-top), var(--color-inset-bottom));
+      border: 1px solid var(--color-control-edge);
+      border-radius: 20px;
+      margin: 2px;
+      height: 36px;
+      padding: 0 14px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 13.5px;
+      line-height: 1.48;
+      letter-spacing: -0.022em;
+      text-transform: uppercase;
+      color: var(--color-black);
+      white-space: nowrap;
+    }
+
+    .btn-primary-inset.header-key {
+      padding: 0 14px 0 6px;
+      gap: 8px;
+    }
+
+    .profile-emblem {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #141414;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-heading);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(var(--color-key-top), var(--color-key-bottom));
+      color: var(--color-heading);
+      border-radius: 9px;
+      height: 41px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 13.5px;
+      line-height: 1.48;
+      letter-spacing: -0.022em;
+      text-transform: uppercase;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-secondary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary.is-active {
+      border-color: rgba(231, 197, 154, 0.45);
+      color: var(--color-sand);
+    }
+
+    /* ==========================================================================
+       First Screen: Promise Above a Dot Sculpture
+       ========================================================================== */
+    .hero {
+      padding-top: 130px;
+      position: relative;
+      text-align: center;
+    }
+
+    .hero-inner {
+      max-width: 755px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .availability-chip {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4.5px;
+      height: 28px;
+      padding: 0 10px 0 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--color-heading);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.54;
+      text-transform: uppercase;
+      transition: opacity 0.2s ease;
+    }
+
+    .availability-chip:hover {
+      opacity: 0.8;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      margin-top: 16px;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 63px;
+      line-height: 66px;
+      letter-spacing: -0.0111em;
+      color: var(--color-heading);
+    }
+
+    .hero-actions {
+      margin-top: 23px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Dot-matrix gesture canvas */
+    .dot-sculpture-wrap {
+      width: 100vw;
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 410px;
+      margin-top: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-canvas);
+    }
+
+    #dotMatrixCanvas {
+      display: block;
+      width: 1498px;
+      height: 410px;
+      max-width: none;
+    }
+
+    /* ==========================================================================
+       Section Typography Helpers
+       ========================================================================== */
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--color-sand);
+      text-transform: uppercase;
+    }
+
+    .heading-lg {
+      margin-top: 7px;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 44px;
+      line-height: 1.068;
+      letter-spacing: -0.0068em;
+      color: var(--color-heading);
+    }
+
+    .lead {
+      margin-top: 10px;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 1.222;
+      color: var(--color-support);
+    }
+
+    /* ==========================================================================
+       Visual Proof Chapter: Interactive Tic-Tac-Toe Arena
+       ========================================================================== */
+    .arena-section {
+      padding-top: 64px;
+    }
+
+    .project-caption {
+      max-width: 740px;
+      margin: 0 auto 36px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .project-icon-tile {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--color-panel);
+      border: 1px solid var(--color-rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-sand);
+    }
+
+    .project-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .project-name {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 21px;
+      line-height: 0.952;
+      color: var(--color-heading);
+    }
+
+    .project-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--color-rule);
+    }
+
+    .project-category {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 16.5px;
+      line-height: 1.212;
+      text-transform: uppercase;
+      color: var(--color-caption);
+    }
+
+    /* Exhibition Media Panel holding the Game */
+    .media-panel {
+      max-width: var(--rail-width);
+      margin: 0 auto;
+      border-left: 1px solid var(--color-rule);
+      border-right: 1px solid var(--color-rule);
+      background: var(--color-panel);
+      overflow: clip;
+      border-radius: 0;
+    }
+
+    /* Telemetry Strip */
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--color-rule);
+      background: var(--color-canvas);
+    }
+
+    .telemetry-cell {
+      padding: 16px 20px;
+      border-right: 1px solid var(--color-rule);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .telemetry-cell:last-child {
+      border-right: none;
+    }
+
+    .telemetry-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .telemetry-value {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--color-heading);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .telemetry-value.sand {
+      color: var(--color-sand);
+    }
+
+    .thinking-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-sand);
+      display: none;
+      animation: pulseDot 0.9s infinite ease-in-out;
+    }
+
+    .is-thinking .thinking-pulse {
+      display: inline-block;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Main Board Stage */
+    .board-stage {
+      padding: 46px 40px 42px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(231, 197, 154, 0.035) 0%, rgba(16, 16, 16, 0) 62%),
+        var(--color-panel);
+      position: relative;
+    }
+
+    .board-frame {
+      position: relative;
+      width: 390px;
+      height: 390px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--color-rule);
+      background: var(--color-canvas);
+      transition: transform 0.15s ease;
+    }
+
+    .board-frame.board-shake {
+      animation: drawShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes drawShake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-5px); }
+      40%, 60% { transform: translateX(5px); }
+    }
+
+    .board-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+    }
+
+    .board-grid.locked {
+      pointer-events: none;
+    }
+
+    .cell {
+      position: relative;
+      border-right: 1px solid var(--color-rule);
+      border-bottom: 1px solid var(--color-rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      transition: background-color 0.2s ease;
+      padding: 0;
+      user-select: none;
+    }
+
+    .cell:nth-child(3n) {
+      border-right: none;
+    }
+
+    .cell:nth-child(n + 7) {
+      border-bottom: none;
+    }
+
+    .cell:not(.occupied):hover {
+      background-color: rgba(255, 255, 255, 0.025);
+    }
+
+    .cell.occupied {
+      cursor: default;
+    }
+
+    .cell.win-cell {
+      background-color: rgba(231, 197, 154, 0.07);
+    }
+
+    .cell-coord {
+      position: absolute;
+      top: 7px;
+      left: 9px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #3a3a3a;
+      pointer-events: none;
+    }
+
+    .cell-eval {
+      position: absolute;
+      bottom: 7px;
+      right: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-sand);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .show-eval .cell-eval.has-val {
+      opacity: 0.78;
+    }
+
+    /* Ghost Hover Preview for Player X */
+    .cell-ghost {
+      position: absolute;
+      width: 58%;
+      height: 58%;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      pointer-events: none;
+    }
+
+    .cell:not(.occupied):hover .cell-ghost {
+      opacity: 0.24;
+    }
+
+    /* SVG Hand-Drawn Marks */
+    .mark-svg {
+      width: 60%;
+      height: 60%;
+      overflow: visible;
+    }
+
+    .mark-x-line1 {
+      stroke: var(--color-heading);
+      stroke-width: 3.5;
+      stroke-linecap: square;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawStroke 0.22s ease-out forwards;
+    }
+
+    .mark-x-line2 {
+      stroke: var(--color-heading);
+      stroke-width: 3.5;
+      stroke-linecap: square;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawStroke 0.22s 0.11s ease-out forwards;
+    }
+
+    .mark-o-circle {
+      stroke: var(--color-sand);
+      stroke-width: 3.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      transform: rotate(-90deg);
+      transform-origin: center;
+      animation: drawStroke 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawStroke {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Winning Strike Line SVG Overlay */
+    .win-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .win-line {
+      stroke: var(--color-sand);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 520;
+      stroke-dashoffset: 520;
+      animation: drawWinLine 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 0 8px rgba(231, 197, 154, 0.55));
+    }
+
+    @keyframes drawWinLine {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Arena Footer Controls & Live Engine Log */
+    .arena-controls {
+      width: 100%;
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .engine-readout {
+      width: 100%;
+      border-top: 1px solid var(--color-rule);
+      padding: 14px 24px;
+      background: var(--color-canvas);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--color-muted);
+    }
+
+    .engine-readout strong {
+      font-weight: 400;
+      color: var(--color-support);
+    }
+
+    .engine-readout .accent {
+      color: var(--color-sand);
+    }
+
+    /* ==========================================================================
+       Annotated Capability Matrix (2x2 Shared-Line Grid)
+       ========================================================================== */
+    .capabilities-section {
+      padding-top: 130px;
+    }
+
+    .section-header-rail {
+      max-width: var(--rail-width);
+      margin: 0 auto 44px;
+      padding: 0 2px;
+    }
+
+    .capability-matrix {
+      max-width: var(--rail-width);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      border-left: 1px solid var(--color-rule);
+      border-right: 1px solid var(--color-rule);
+    }
+
+    .capability-cell {
+      padding: 33px 40px 45px;
+      border-radius: 0;
+      border-bottom: 1px solid var(--color-rule);
+      border-right: 1px solid var(--color-rule);
+    }
+
+    .capability-cell:nth-child(2n) {
+      border-right: none;
+    }
+
+    .capability-cell:nth-last-child(-n + 2) {
+      border-bottom: none;
+    }
+
+    .cap-icon {
+      width: 23px;
+      height: 23px;
+      color: var(--color-sand);
+      display: block;
+    }
+
+    .cap-title {
+      margin-top: 19px;
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 17.5px;
+      line-height: 1.314;
+      text-transform: uppercase;
+      color: var(--color-heading);
+    }
+
+    .cap-desc {
+      margin-top: 11px;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.294;
+      color: var(--color-body);
+    }
+
+    /* ==========================================================================
+       Split Process Explanation
+       ========================================================================== */
+    .process-section {
+      padding: 130px 0;
+    }
+
+    .process-split {
+      max-width: var(--rail-width);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .process-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      height: 100%;
+    }
+
+    .process-reassurance {
+      margin-top: 22px;
+      font-size: 17px;
+      line-height: 1.35;
+      color: var(--color-support);
+      max-width: 340px;
+    }
+
+    .process-left .btn-secondary {
+      margin-top: 28px;
+    }
+
+    .process-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 35px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--color-sand);
+    }
+
+    .step-label {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1.25;
+      text-transform: uppercase;
+      color: var(--color-heading);
+    }
+
+    .step-body {
+      margin-top: 10px;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 16.7px;
+      line-height: 1.275;
+      color: var(--color-support);
+      max-width: 348px;
+    }
+
+    /* ==========================================================================
+       Fading Editorial Panel
+       ========================================================================== */
+    .editorial-panel {
+      max-width: var(--rail-width);
+      margin: 0 auto;
+      background: var(--color-panel);
+      border-left: 1px solid var(--color-rule);
+      border-right: 1px solid var(--color-rule);
+      padding: 65px 95px 63px;
+      text-align: center;
+    }
+
+    .heading-editorial {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 34px;
+      line-height: 1.029;
+      color: var(--color-heading);
+    }
+
+    .editorial-body {
+      margin-top: 30px;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 17.3px;
+      line-height: 1.347;
+      text-align: left;
+      background-image: linear-gradient(
+        rgba(242, 242, 242, 0.85),
+        rgba(66, 66, 66, 0.19) 85%,
+        rgba(50, 50, 50, 0.13) 94%,
+        rgba(16, 16, 16, 0)
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: all 0.3s ease;
+    }
+
+    .editorial-body.expanded {
+      background-image: none;
+      -webkit-text-fill-color: var(--color-support);
+      color: var(--color-support);
+    }
+
+    .editorial-action {
+      margin-top: 26px;
+    }
+
+    /* ==========================================================================
+       Rail-Bound Closing Invitation & Footer Contact
+       ========================================================================== */
+    .closing-wrap {
+      padding-top: 64px;
+    }
+
+    .closing-invitation {
+      max-width: var(--rail-width);
+      margin: 0 auto;
+      min-height: 153px;
+      background: var(--color-panel);
+      border-left: 1px solid var(--color-rule);
+      border-right: 1px solid var(--color-rule);
+      padding: 50px 85px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .closing-title {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 23.3px;
+      line-height: 1.073;
+      color: var(--color-heading);
+    }
+
+    .closing-sub {
+      margin-top: 6px;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 22.6px;
+      line-height: 1.106;
+      color: var(--color-email);
+    }
+
+    .footer-contact {
+      color: var(--color-muted);
+      text-align: center;
+      padding: 30px 20px 35px;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1.375;
+    }
+
+    .footer-contact a {
+      color: var(--color-white);
+      transition: opacity 0.2s ease;
+    }
+
+    .footer-contact a:hover {
+      opacity: 0.8;
+    }
+
+    /* ==========================================================================
+       Responsive Breakpoints (991px, 767px, 480px)
+       ========================================================================== */
+    @media (max-width: 991px) {
+      .nav-inner,
+      .section-header-rail,
+      .process-split {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .closing-invitation {
+        padding: 40px 36px;
+      }
+
+      .editorial-panel {
+        padding: 56px 40px 54px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .nav-links, .nav-sep {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 104px;
+      }
+
+      .hero-title {
+        font-size: 40px;
+        line-height: 44px;
+      }
+
+      .dot-sculpture-wrap {
+        height: 300px;
+      }
+
+      .telemetry-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .telemetry-cell:nth-child(2) {
+        border-right: none;
+      }
+
+      .telemetry-cell:nth-child(-n + 2) {
+        border-bottom: 1px solid var(--color-rule);
+      }
+
+      .board-stage {
+        padding: 28px 18px 28px;
+      }
+
+      .board-frame {
+        width: 310px;
+        height: 310px;
+      }
+
+      .capability-matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .capability-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--color-rule);
+        padding: 28px 24px 32px;
+      }
+
+      .capability-cell:last-child {
+        border-bottom: none;
+      }
+
+      .process-split {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .heading-lg {
+        font-size: 34px;
+      }
+
+      .closing-invitation {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 36px 24px;
+      }
+
+      .editorial-panel {
+        padding: 48px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       Fixed Glass Header
+       ======================================================================== -->
+  <header class="fixed-header">
+    <nav class="nav-inner" aria-label="Primary">
+      <div class="nav-left">
+        <a href="#top" class="wordmark">1142930 郭育豪 HW06</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <ul class="nav-links">
+          <li><a href="#arena">ARENA</a></li>
+          <li><a href="#capabilities">SYSTEM<span class="nav-sup">04</span></a></li>
+          <li><a href="#protocol">MINIMAX</a></li>
+        </ul>
+      </div>
+      <a href="#arena" class="btn-primary" id="headerStartBtn">
+        <span class="btn-primary-inset header-key">
+          <span class="profile-emblem" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+              <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </span>
+          NEW MATCH
+        </span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- ======================================================================
+         First Screen: Promise Above Dot-Matrix Sculpture
+         ====================================================================== -->
+    <section class="hero">
+      <div class="hero-inner">
+        <a href="#arena" class="availability-chip">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>SECOND-MOVE AI ONLINE · ZERO DEFEATS</span>
+        </a>
+        <h1 class="hero-title">1142930 郭育豪 HW06<br />Unbeatable Tic-Tac-Toe.</h1>
+        <div class="hero-actions">
+          <a href="#arena" class="btn-primary">
+            <span class="btn-primary-inset">
+              PLAY MATCH
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M5 13L13 5M13 5H6.5M13 5V11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+              </svg>
+            </span>
+          </a>
+          <a href="#protocol" class="btn-secondary">
+            VIEW ALGORITHM
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M9 4V14M9 14L4.5 9.5M9 14L13.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Procedural White-on-Black Dot-Matrix Sculpture (X vs O Arcs) -->
+      <div class="dot-sculpture-wrap" aria-hidden="true">
+        <canvas id="dotMatrixCanvas" width="1498" height="410"></canvas>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Visual Proof Chapter: Interactive Game Arena
+         ====================================================================== -->
+    <section class="arena-section" id="arena">
+      <div class="project-caption">
+        <div class="project-icon-tile" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 9H20M4 15H20M9 4V20M15 4V20" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="project-meta-row">
+          <span class="project-name">Interactive Arena</span>
+          <span class="project-divider" aria-hidden="true"></span>
+          <span class="project-category">HUMAN (X) FIRST · AI (O) UNBEATABLE</span>
+        </div>
+      </div>
+
+      <!-- Extended Drafting Rule -->
+      <div class="drafting-rule-wrap" aria-hidden="true">
+        <svg class="drafting-rule-svg" viewBox="0 0 1290 1" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="ruleFade1" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#212121" stop-opacity="0"/>
+              <stop offset="17%" stop-color="#212121" stop-opacity="1"/>
+              <stop offset="83%" stop-color="#212121" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#212121" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="1290" height="1" fill="url(#ruleFade1)"/>
+        </svg>
+      </div>
+
+      <div class="media-panel">
+        <!-- Top Telemetry Bar -->
+        <div class="telemetry-bar" id="telemetryBar">
+          <div class="telemetry-cell">
+            <span class="telemetry-label">STATUS</span>
+            <span class="telemetry-value sand" id="statusDisplay">
+              <span class="thinking-pulse"></span>
+              <span id="statusText">YOUR TURN (X)</span>
+            </span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-label">HUMAN (X)</span>
+            <span class="telemetry-value" id="scoreHuman">00</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-label">DRAWS</span>
+            <span class="telemetry-value" id="scoreDraw">00</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-label">AI ENGINE (O)</span>
+            <span class="telemetry-value sand" id="scoreAi">00</span>
+          </div>
+        </div>
+
+        <!-- 3x3 Architectural Board Stage -->
+        <div class="board-stage">
+          <div class="board-frame" id="boardFrame">
+            <div class="board-grid" id="boardGrid" role="grid" aria-label="Tic-Tac-Toe 3 by 3 board">
+              <!-- Cells generated by JS -->
+            </div>
+            <svg class="win-overlay" id="winOverlay" viewBox="0 0 300 300" aria-hidden="true"></svg>
+          </div>
+
+          <div class="arena-controls">
+            <button type="button" class="btn-primary" id="restartBtn">
+              <span class="btn-primary-inset">
+                RESET BOARD
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M5 13L13 5M13 5H6.5M13 5V11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+                </svg>
+              </span>
+            </button>
+            <button type="button" class="btn-secondary" id="toggleEvalBtn">
+              EVAL HEATMAP: OFF
+            </button>
+            <button type="button" class="btn-secondary is-active" id="toggleSoundBtn">
+              AUDIO: ON
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Minimax Engine Readout -->
+        <div class="engine-readout">
+          <span>LAST SEARCH: <strong id="nodesReadout">0 NODES</strong> · COMPUTE: <strong id="timeReadout">0.00 MS</strong></span>
+          <span>MINIMAX VERDICT: <strong class="accent" id="verdictReadout">AWAITING OPENING MOVE</strong></span>
+        </div>
+      </div>
+
+      <!-- Extended Drafting Rule -->
+      <div class="drafting-rule-wrap" aria-hidden="true">
+        <svg class="drafting-rule-svg" viewBox="0 0 1290 1" preserveAspectRatio="none">
+          <rect width="1290" height="1" fill="url(#ruleFade1)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Annotated Capability Matrix
+         ====================================================================== -->
+    <section class="capabilities-section" id="capabilities">
+      <div class="section-header-rail">
+        <div class="eyebrow">// CAPABILITIES</div>
+        <h2 class="heading-lg">Engineered to Never Lose.</h2>
+        <p class="lead">Built for deterministic defense, crisp visual feedback, and zero-latency browser play.</p>
+      </div>
+
+      <div class="drafting-rule-wrap" aria-hidden="true">
+        <svg class="drafting-rule-svg" viewBox="0 0 1290 1" preserveAspectRatio="none">
+          <rect width="1290" height="1" fill="url(#ruleFade1)"/>
+        </svg>
+      </div>
+
+      <div class="capability-matrix">
+        <div class="capability-cell">
+          <svg class="cap-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="6" cy="19" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="18" cy="19" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 7.5V12M12 12L6 16.5M12 12L18 16.5" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <h3 class="cap-title">DEPTH-WEIGHTED MINIMAX</h3>
+          <p class="cap-desc">Evaluates every reachable game state with alpha-beta pruning so the second-move AI always forces a win or draw.</p>
+        </div>
+
+        <div class="capability-cell">
+          <svg class="cap-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 20L20 4M9 4H20V15" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="7" cy="17" r="2" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <h3 class="cap-title">SVG STROKE DYNAMICS</h3>
+          <p class="cap-desc">Hand-drawn vector strokes, translucent hover previews, and animated victory lines make every move tactile.</p>
+        </div>
+
+        <div class="capability-cell">
+          <svg class="cap-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 12H7L10 5L14 19L17 12H20" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <h3 class="cap-title">SYNTHESIZED AUDIO</h3>
+          <p class="cap-desc">Web Audio API oscillators generate minimalist click, defense, and resolution tones without external sound files.</p>
+        </div>
+
+        <div class="capability-cell">
+          <svg class="cap-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M4 10H20M10 4V20" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <h3 class="cap-title">EVALUATION TELEMETRY</h3>
+          <p class="cap-desc">Toggle the live heatmap to inspect exact Minimax utility scores on every open cell after each computer turn.</p>
+        </div>
+      </div>
+
+      <div class="drafting-rule-wrap" aria-hidden="true">
+        <svg class="drafting-rule-svg" viewBox="0 0 1290 1" preserveAspectRatio="none">
+          <rect width="1290" height="1" fill="url(#ruleFade1)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Split Process Explanation
+         ====================================================================== -->
+    <section class="process-section" id="protocol">
+      <div class="process-split">
+        <div class="process-left">
+          <div class="eyebrow">// PROTOCOL</div>
+          <h2 class="heading-lg">Three Steps.<br />Zero Openings.</h2>
+          <p class="process-reassurance">You take the first move every round. The engine answers with mathematical precision.</p>
+          <button type="button" class="btn-secondary" id="demoForkBtn">
+            SIMULATE FORK TRAP
+            <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M5 13L13 5M13 5H6.5M13 5V11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="process-steps">
+          <div class="step-item">
+            <span class="step-num">01</span>
+            <div>
+              <h3 class="step-label">HUMAN OPENING (X)</h3>
+              <p class="step-body">Select any of the nine cells. Input locks immediately during computation to prevent race conditions or double taps.</p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <span class="step-num">02</span>
+            <div>
+              <h3 class="step-label">EXHAUSTIVE SEARCH</h3>
+              <p class="step-body">Minimax scores terminal wins as 10 − depth and losses as depth − 10, prioritizing fastest victories and longest resistance.</p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <span class="step-num">03</span>
+            <div>
+              <h3 class="step-label">VARIED OPTIMAL RESPONSE</h3>
+              <p class="step-body">When multiple moves share the highest utility score, the engine breaks ties randomly so consecutive games stay varied yet unbeatable.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Fading Editorial Panel
+         ====================================================================== -->
+    <section>
+      <div class="drafting-rule-wrap" aria-hidden="true">
+        <svg class="drafting-rule-svg" viewBox="0 0 1290 1" preserveAspectRatio="none">
+          <rect width="1290" height="1" fill="url(#ruleFade1)"/>
+        </svg>
+      </div>
+
+      <div class="editorial-panel">
+        <h2 class="heading-editorial">Why Second-Move Perfection Always Holds</h2>
+        <p class="editorial-body" id="editorialBody">
+          Tic-Tac-Toe is a finite, deterministic, two-player zero-sum game with perfect information. Under optimal play from both sides, the game-theoretic value is strictly a draw. Even when conceding the first-move initiative to the human player, the remaining search space after the opening move contains fewer than 8! = 40,320 permutations. By traversing this tree with depth-weighted Minimax and Alpha-Beta pruning, the second-move agent neutralizes every center opening and double-fork trap in milliseconds—converting any single human inaccuracy into a forced victory while guaranteeing zero defeats across all possible lines.
+        </p>
+        <div class="editorial-action">
+          <button type="button" class="btn-secondary" id="expandEditorialBtn">
+            READ FULL NOTE
+            <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M9 4V14M9 14L4.5 9.5M9 14L13.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="drafting-rule-wrap" aria-hidden="true">
+        <svg class="drafting-rule-svg" viewBox="0 0 1290 1" preserveAspectRatio="none">
+          <rect width="1290" height="1" fill="url(#ruleFade1)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Rail-Bound Closing Invitation & Footer Contact
+         ====================================================================== -->
+    <section class="closing-wrap">
+      <div class="drafting-rule-wrap" aria-hidden="true">
+        <svg class="drafting-rule-svg" viewBox="0 0 1290 1" preserveAspectRatio="none">
+          <rect width="1290" height="1" fill="url(#ruleFade1)"/>
+        </svg>
+      </div>
+
+      <div class="closing-invitation">
+        <div>
+          <p class="closing-title">Think you can find a crack in the tree?</p>
+          <p class="closing-sub">Reset the board and test another opening.</p>
+        </div>
+        <a href="#arena" class="btn-primary" id="closingPlayBtn">
+          <span class="btn-primary-inset">
+            PLAY AGAIN
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M5 13L13 5M13 5H6.5M13 5V11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+            </svg>
+          </span>
+        </a>
+      </div>
+
+      <div class="drafting-rule-wrap" aria-hidden="true">
+        <svg class="drafting-rule-svg" viewBox="0 0 1290 1" preserveAspectRatio="none">
+          <rect width="1290" height="1" fill="url(#ruleFade1)"/>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-contact">
+    1142930 郭育豪 HW06 · Built in Visual Studio 2022 · Deploy via <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a> or inspect <a href="#arena">Live Engine</a>.
+  </footer>
+
+  <!-- ========================================================================
+       Application Modules: Dot-Matrix Art, Web Audio FX, Game Engine & Minimax
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. Procedural Dot-Matrix Sculpture (Staggered White Diamonds on Black)
+       ------------------------------------------------------------------------ */
+    (function renderDotMatrix() {
+      const canvas = document.getElementById("dotMatrixCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.fillStyle = "#080808";
+      ctx.fillRect(0, 0, W, H);
+
+      const spacingX = 7.5;
+      const spacingY = 7.0;
+
+      // Sculptural luminance field: Left geometric "X" arc + Right geometric "O" arc meeting across central black gap
+      function sampleLuminance(x, y) {
+        const nx = (x - W / 2) / (W / 2); // -1 to 1
+        const ny = (y - H / 2) / (H / 2); // -1 to 1
+
+        // Central negative-space gap
+        const gapFactor = Math.min(1, Math.max(0, (Math.abs(nx) - 0.045) / 0.08));
+
+        let lum = 0;
+
+        // Left sculptural form: diagonal X beams reaching toward center
+        if (nx < 0) {
+          const lx = nx + 0.42;
+          const d1 = Math.abs(lx * 1.15 - ny * 0.78);
+          const d2 = Math.abs(lx * 1.15 + ny * 0.78);
+          const beam1 = Math.exp(-Math.pow(d1 / 0.19, 2));
+          const beam2 = Math.exp(-Math.pow(d2 / 0.19, 2));
+          const envelope = Math.exp(-Math.pow((lx + 0.05) / 0.62, 2)) * Math.exp(-Math.pow(ny / 0.92, 2));
+          // Subtle scanline wave for early-computer optical texture
+          const wave = 0.86 + 0.14 * Math.sin(x * 0.035 + y * 0.02);
+          lum = Math.max(beam1, beam2) * envelope * wave;
+        } else {
+          // Right sculptural form: concentric O ring reaching toward center
+          const rx = nx - 0.42;
+          const dist = Math.sqrt(Math.pow(rx * 1.35, 2) + Math.pow(ny * 0.85, 2));
+          const ring = Math.exp(-Math.pow((dist - 0.48) / 0.16, 2));
+          const innerHalo = 0.35 * Math.exp(-Math.pow((dist - 0.24) / 0.12, 2));
+          const envelope = Math.exp(-Math.pow(ny / 0.94, 2));
+          const wave = 0.86 + 0.14 * Math.cos(x * 0.035 - y * 0.02);
+          lum = Math.min(1, (ring + innerHalo) * envelope * wave);
+        }
+
+        // Soft top & bottom fade
+        const vFade = 1 - Math.pow(Math.abs(ny), 3.2);
+        return Math.max(0, Math.min(1, lum * gapFactor * vFade));
+      }
+
+      ctx.fillStyle = "#f3f3f3";
+      let rowIndex = 0;
+      for (let y = 10; y < H - 10; y += spacingY) {
+        const offsetX = (rowIndex % 2) * (spacingX / 2);
+        for (let x = 8 + offsetX; x < W - 8; x += spacingX) {
+          const lum = sampleLuminance(x, y);
+          if (lum < 0.07) continue;
+
+          // Diamond radius 0.6px to 3.1px (diameter ~1.2px to ~6.2px)
+          const r = 0.6 + Math.pow(lum, 1.15) * 2.55;
+          ctx.globalAlpha = 0.18 + lum * 0.82;
+
+          ctx.beginPath();
+          ctx.moveTo(x, y - r);
+          ctx.lineTo(x + r, y);
+          ctx.lineTo(x, y + r);
+          ctx.lineTo(x - r, y);
+          ctx.closePath();
+          ctx.fill();
+        }
+        rowIndex++;
+      }
+      ctx.globalAlpha = 1;
+    })();
+
+    /* ------------------------------------------------------------------------
+       2. Synthesized Web Audio FX Controller (Zero External Assets)
+       ------------------------------------------------------------------------ */
+    const SoundFX = (() => {
+      let audioCtx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, duration, type = "sine", gainVal = 0.08, delay = 0) {
+        if (!enabled) return;
+        ensureCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          if (enabled) playTone(520, 0.07, "triangle", 0.05);
+          return enabled;
+        },
+        isEnabled: () => enabled,
+        moveHuman() {
+          playTone(440, 0.08, "triangle", 0.07);
+        },
+        moveAI() {
+          playTone(330, 0.11, "sine", 0.08);
+        },
+        winAI() {
+          playTone(392, 0.14, "sine", 0.08, 0);
+          playTone(493.88, 0.14, "sine", 0.08, 0.09);
+          playTone(587.33, 0.28, "sine", 0.09, 0.18);
+        },
+        draw() {
+          playTone(293.66, 0.14, "triangle", 0.06, 0);
+          playTone(261.63, 0.22, "triangle", 0.06, 0.12);
+        },
+        reset() {
+          playTone(620, 0.06, "sine", 0.04);
+        }
+      };
+    })();
+
+    /* ------------------------------------------------------------------------
+       3. Core Minimax AI Module (Second-Move Unbeatable + Depth Penalty + Alpha-Beta)
+       ------------------------------------------------------------------------ */
+    const HUMAN = "X";
+    const AI = "O";
+    const WIN_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    function checkWinner(b) {
+      for (const line of WIN_LINES) {
+        const [a, c, d] = line;
+        if (b[a] && b[a] === b[c] && b[a] === b[d]) {
+          return { winner: b[a], line };
+        }
+      }
+      if (b.every(cell => cell !== "")) {
+        return { winner: "DRAW", line: null };
+      }
+      return null;
+    }
+
+    const MinimaxAI = (() => {
+      let nodesVisited = 0;
+
+      function minimax(board, depth, isMaximizing, alpha, beta) {
+        nodesVisited++;
+        const result = checkWinner(board);
+        if (result) {
+          if (result.winner === AI) return 10 - depth;
+          if (result.winner === HUMAN) return depth - 10;
+          return 0;
+        }
+
+        if (isMaximizing) {
+          let best = -Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (board[i] === "") {
+              board[i] = AI;
+              const val = minimax(board, depth + 1, false, alpha, beta);
+              board[i] = "";
+              if (val > best) best = val;
+              if (best > alpha) alpha = best;
+              if (beta <= alpha) break;
+            }
+          }
+          return best;
+        } else {
+          let best = Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (board[i] === "") {
+              board[i] = HUMAN;
+              const val = minimax(board, depth + 1, true, alpha, beta);
+              board[i] = "";
+              if (val < best) best = val;
+              if (best < beta) beta = best;
+              if (beta <= alpha) break;
+            }
+          }
+          return best;
+        }
+      }
+
+      function computeBestMove(currentBoard) {
+        const t0 = performance.now();
+        nodesVisited = 0;
+        const boardCopy = [...currentBoard];
+        const moveScores = {};
+
+        let bestScore = -Infinity;
+        let bestMoves = [];
+
+        for (let i = 0; i < 9; i++) {
+          if (boardCopy[i] === "") {
+            boardCopy[i] = AI;
+            const score = minimax(boardCopy, 0, false, -Infinity, Infinity);
+            boardCopy[i] = "";
+            moveScores[i] = score;
+
+            if (score > bestScore) {
+              bestScore = score;
+              bestMoves = [i];
+            } else if (score === bestScore) {
+              bestMoves.push(i);
+            }
+          }
+        }
+
+        // Tie-breaking randomly among equally optimal moves for natural variety
+        const chosenMove = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        const elapsed = (performance.now() - t0).toFixed(2);
+
+        return {
+          move: chosenMove,
+          score: bestScore,
+          nodes: nodesVisited,
+          elapsed,
+          moveScores
+        };
+      }
+
+      return { computeBestMove };
+    })();
+
+    /* ------------------------------------------------------------------------
+       4. Game Engine & UI Controller
+       ------------------------------------------------------------------------ */
+    const boardGrid = document.getElementById("boardGrid");
+    const boardFrame = document.getElementById("boardFrame");
+    const winOverlay = document.getElementById("winOverlay");
+    const telemetryBar = document.getElementById("telemetryBar");
+    const statusText = document.getElementById("statusText");
+    const scoreHumanEl = document.getElementById("scoreHuman");
+    const scoreDrawEl = document.getElementById("scoreDraw");
+    const scoreAiEl = document.getElementById("scoreAi");
+    const nodesReadout = document.getElementById("nodesReadout");
+    const timeReadout = document.getElementById("timeReadout");
+    const verdictReadout = document.getElementById("verdictReadout");
+
+    const restartBtn = document.getElementById("restartBtn");
+    const headerStartBtn = document.getElementById("headerStartBtn");
+    const closingPlayBtn = document.getElementById("closingPlayBtn");
+    const toggleEvalBtn = document.getElementById("toggleEvalBtn");
+    const toggleSoundBtn = document.getElementById("toggleSoundBtn");
+    const demoForkBtn = document.getElementById("demoForkBtn");
+    const expandEditorialBtn = document.getElementById("expandEditorialBtn");
+    const editorialBody = document.getElementById("editorialBody");
+
+    let board = Array(9).fill("");
+    let gameState = "PLAYER_TURN"; // PLAYER_TURN | AI_THINKING | GAME_OVER
+    let scores = { human: 0, draw: 0, ai: 0 };
+    let showEval = false;
+    let aiTimer = null;
+
+    function formatTwoDigits(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function createMarkSVG(player) {
+      if (player === HUMAN) {
+        return `
+          <svg class="mark-svg" viewBox="0 0 80 80" aria-label="X">
+            <line class="mark-x-line1" x1="16" y1="16" x2="64" y2="64" />
+            <line class="mark-x-line2" x1="64" y1="16" x2="16" y2="64" />
+          </svg>
+        `;
+      }
+      return `
+        <svg class="mark-svg" viewBox="0 0 80 80" aria-label="O">
+          <circle class="mark-o-circle" cx="40" cy="40" r="26" />
+        </svg>
+      `;
+    }
+
+    function createGhostX() {
+      return `
+        <svg class="cell-ghost" viewBox="0 0 80 80" aria-hidden="true">
+          <line x1="16" y1="16" x2="64" y2="64" stroke="#f3f3f3" stroke-width="3" stroke-linecap="square" />
+          <line x1="64" y1="16" x2="16" y2="64" stroke="#f3f3f3" stroke-width="3" stroke-linecap="square" />
+        </svg>
+      `;
+    }
+
+    function buildBoardDOM() {
+      boardGrid.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+        cell.dataset.index = i;
+        cell.setAttribute("aria-label", `Cell ${i + 1}`);
+        cell.innerHTML = `
+          <span class="cell-coord">0${i}</span>
+          ${createGhostX()}
+          <span class="cell-mark"></span>
+          <span class="cell-eval"></span>
+        `;
+        cell.addEventListener("click", () => handleHumanMove(i));
+        boardGrid.appendChild(cell);
+      }
+    }
+
+    function renderMoveEvalOverlay(moveScores) {
+      const cells = boardGrid.querySelectorAll(".cell");
+      cells.forEach((cell, idx) => {
+        const evalEl = cell.querySelector(".cell-eval");
+        if (moveScores && moveScores[idx] !== undefined && board[idx] === "") {
+          const val = moveScores[idx];
+          evalEl.textContent = val > 0 ? `+${val}` : `${val}`;
+          evalEl.classList.add("has-val");
+        } else {
+          evalEl.textContent = "";
+          evalEl.classList.remove("has-val");
+        }
+      });
+    }
+
+    function drawWinningLine(line) {
+      const coords = [
+        [50, 50], [150, 50], [250, 50],
+        [50, 150], [150, 150], [250, 150],
+        [50, 250], [150, 250], [250, 250]
+      ];
+      const [startIdx, , endIdx] = line;
+      const [x1, y1] = coords[startIdx];
+      const [x2, y2] = coords[endIdx];
+
+      winOverlay.innerHTML = `
+        <line class="win-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />
+      `;
+
+      const cells = boardGrid.querySelectorAll(".cell");
+      line.forEach(idx => cells[idx].classList.add("win-cell"));
+    }
+
+    function setBoardLocked(locked) {
+      boardGrid.classList.toggle("locked", locked);
+    }
+
+    function updateStatus(text, isThinking = false) {
+      statusText.textContent = text;
+      telemetryBar.classList.toggle("is-thinking", isThinking);
+    }
+
+    function placeMark(index, player) {
+      board[index] = player;
+      const cell = boardGrid.children[index];
+      cell.classList.add("occupied");
+      cell.querySelector(".cell-mark").innerHTML = createMarkSVG(player);
+    }
+
+    function handleTerminal(result) {
+      gameState = "GAME_OVER";
+      setBoardLocked(true);
+      renderMoveEvalOverlay(null);
+
+      if (result.winner === AI) {
+        scores.ai++;
+        scoreAiEl.textContent = formatTwoDigits(scores.ai);
+        updateStatus("AI ENGINE WINS", false);
+        verdictReadout.textContent = "TERMINAL: AI VICTORY";
+        drawWinningLine(result.line);
+        SoundFX.winAI();
+      } else if (result.winner === HUMAN) {
+        // Mathematically unreachable under Minimax
+        scores.human++;
+        scoreHumanEl.textContent = formatTwoDigits(scores.human);
+        updateStatus("HUMAN WINS", false);
+        drawWinningLine(result.line);
+      } else {
+        scores.draw++;
+        scoreDrawEl.textContent = formatTwoDigits(scores.draw);
+        updateStatus("DRAW · EQUILIBRIUM", false);
+        verdictReadout.textContent = "TERMINAL: OPTIMAL DRAW";
+        boardFrame.classList.remove("board-shake");
+        void boardFrame.offsetWidth;
+        boardFrame.classList.add("board-shake");
+        SoundFX.draw();
+      }
+    }
+
+    function handleHumanMove(index) {
+      if (gameState !== "PLAYER_TURN" || board[index] !== "") return;
+
+      placeMark(index, HUMAN);
+      SoundFX.moveHuman();
+
+      const result = checkWinner(board);
+      if (result) {
+        handleTerminal(result);
+        return;
+      }
+
+      // Transition to AI Thinking State
+      gameState = "AI_THINKING";
+      setBoardLocked(true);
+      updateStatus("AI COMPUTING...", true);
+
+      aiTimer = setTimeout(() => {
+        const aiResult = MinimaxAI.computeBestMove(board);
+        placeMark(aiResult.move, AI);
+        SoundFX.moveAI();
+
+        nodesReadout.textContent = `${aiResult.nodes.toLocaleString()} NODES`;
+        timeReadout.textContent = `${aiResult.elapsed} MS`;
+
+        if (aiResult.score > 0) {
+          verdictReadout.textContent = `FORCED AI WIN (+${aiResult.score})`;
+        } else if (aiResult.score === 0) {
+          verdictReadout.textContent = "OPTIMAL DEFENSE (0)";
+        } else {
+          verdictReadout.textContent = `EVAL (${aiResult.score})`;
+        }
+
+        renderMoveEvalOverlay(aiResult.moveScores);
+
+        const afterAi = checkWinner(board);
+        if (afterAi) {
+          handleTerminal(afterAi);
+        } else {
+          gameState = "PLAYER_TURN";
+          setBoardLocked(false);
+          updateStatus("YOUR TURN (X)", false);
+        }
+      }, 320);
+    }
+
+    function resetGame(playSound = true) {
+      if (aiTimer) clearTimeout(aiTimer);
+      board = Array(9).fill("");
+      gameState = "PLAYER_TURN";
+      winOverlay.innerHTML = "";
+      boardFrame.classList.remove("board-shake");
+      buildBoardDOM();
+      setBoardLocked(false);
+      updateStatus("YOUR TURN (X)", false);
+      nodesReadout.textContent = "0 NODES";
+      timeReadout.textContent = "0.00 MS";
+      verdictReadout.textContent = "AWAITING OPENING MOVE";
+      if (playSound) SoundFX.reset();
+    }
+
+    // Button Event Bindings
+    restartBtn.addEventListener("click", () => resetGame(true));
+    headerStartBtn.addEventListener("click", () => resetGame(true));
+    closingPlayBtn.addEventListener("click", () => resetGame(true));
+
+    toggleEvalBtn.addEventListener("click", () => {
+      showEval = !showEval;
+      boardGrid.classList.toggle("show-eval", showEval);
+      toggleEvalBtn.classList.toggle("is-active", showEval);
+      toggleEvalBtn.textContent = showEval ? "EVAL HEATMAP: ON" : "EVAL HEATMAP: OFF";
+    });
+
+    toggleSoundBtn.addEventListener("click", () => {
+      const isOn = SoundFX.toggle();
+      toggleSoundBtn.classList.toggle("is-active", isOn);
+      toggleSoundBtn.textContent = isOn ? "AUDIO: ON" : "AUDIO: OFF";
+    });
+
+    // Interactive Fork-Trap Defense Demo
+    demoForkBtn.addEventListener("click", () => {
+      document.getElementById("arena").scrollIntoView({ behavior: "smooth" });
+      resetGame(false);
+      // Automatically play Corner 0 -> AI plays Center 4 -> Corner 8 -> AI plays Edge to neutralize fork
+      setTimeout(() => handleHumanMove(0), 420);
+      setTimeout(() => {
+        if (gameState === "PLAYER_TURN" && board[8] === "") {
+          handleHumanMove(8);
+        }
+      }, 1250);
+    });
+
+    // Fading Editorial Toggle
+    expandEditorialBtn.addEventListener("click", () => {
+      const expanded = editorialBody.classList.toggle("expanded");
+      expandEditorialBtn.innerHTML = expanded
+        ? `COLLAPSE NOTE <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 14V4M9 4L4.5 8.5M9 4L13.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>`
+        : `READ FULL NOTE <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 4V14M9 14L4.5 9.5M9 14L13.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>`;
+    });
+
+    // Initial Render
+    buildBoardDOM();
+  </script>
+</body>
+</html>
